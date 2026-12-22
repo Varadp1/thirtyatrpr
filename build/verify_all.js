@@ -12,7 +12,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
-const BASE = '/Users/yatharthshrivastava/Documents/IIT AIDE/portal/build';
+const BASE = __dirname;
 
 const dataJs = fs.readFileSync(path.join(BASE, 'thirty_data.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(BASE, 'app3.js'), 'utf8');

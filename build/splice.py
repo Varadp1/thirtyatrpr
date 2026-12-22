@@ -1,7 +1,7 @@
 import os
 import re
 
-BASE = '/Users/yatharthshrivastava/Documents/IIT AIDE/portal'
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 template = open(BASE + '/build/index_template_dashboard.html', 'r', encoding='utf-8').read()
 data_js = open(BASE + '/build/thirty_data.js', 'r', encoding='utf-8').read()

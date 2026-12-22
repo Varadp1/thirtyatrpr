@@ -1742,10 +1742,26 @@ allPass &= runScenario('festive greetings: Dhanteras, Roop Chaudas, Deepawali, G
     assert(f && f.cls === d.cls, 'class matches for ' + d.iso + ': ' + (f ? f.cls : 'null'));
   });
   assert(dbg.festiveDayInfo('2026-11-11') === null, 'Nov 11 has no festive greeting override');
-  // Check greeting rendering on today (Nov 6)
-  const greeting = doc.getElementById('greeting').innerHTML;
-  assert(/festive-greet/.test(greeting), 'festive greeting rendered on page: ' + greeting);
-  assert(/Shubh Dhanteras/.test(greeting), 'Shubh Dhanteras in greeting: ' + greeting);
+  // Check greeting rendering with Date pinned to Nov 6 (Dhanteras) so the test stays green year-round
+  const OrigDate = win.Date;
+  const fixedMs = new OrigDate(2026, 10, 6, 12, 0, 0).getTime();
+  function FakeDate(...args) {
+    if (!(this instanceof FakeDate)) return new OrigDate(fixedMs).toString();
+    return args.length ? new OrigDate(...args) : new OrigDate(fixedMs);
+  }
+  FakeDate.now = () => fixedMs;
+  FakeDate.UTC = OrigDate.UTC;
+  FakeDate.parse = OrigDate.parse;
+  FakeDate.prototype = OrigDate.prototype;
+  try {
+    win.Date = FakeDate;
+    dbg.renderHeader(dbg.state.viewStudent || dbg.DATA.roster['2026AIB1001']);
+    const greeting = doc.getElementById('greeting').innerHTML;
+    assert(/festive-greet/.test(greeting), 'festive greeting rendered on page: ' + greeting);
+    assert(/Shubh Dhanteras/.test(greeting), 'Shubh Dhanteras in greeting: ' + greeting);
+  } finally {
+    win.Date = OrigDate;
+  }
 });
 
 console.log(allPass ? '\nALL SCENARIOS PASSED' : '\nSOME SCENARIOS FAILED');
